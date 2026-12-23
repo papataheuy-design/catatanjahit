@@ -3,39 +3,1911 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NEWSHUB - Berita Terkini</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <title>Buku Catatan Permak & Jahitan Gratis - PASTIPASS</title>
+    <meta name="theme-color" content="#382e25">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Catatan Jahit">
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        stoneWarm: {
+                            50: '#fcfbfa',
+                            100: '#f5f3f0',
+                            200: '#e8e2dc',
+                            300: '#d5ccc2',
+                            600: '#8c7a6b',
+                            800: '#524538',
+                            900: '#382e25',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        /* Animasi transisi bar grafik spektrum minimalis */
+        .spectrum-bar {
+            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.6s ease;
+        }
+    </style>
 </head>
-<body>
-    <header>
-        <div class="logo">NEWSHUB</div>
-        <nav>
-            <a href="#">Home</a>
-            <a href="#">Berita</a>
-            <a href="#">Diskusi</a>
-            <a href="#">Tentang</a>
-        </nav>
-    </header>
-    <main>
-        <section class="hero">
-            <h1>Berita Terpercaya & Terbaru</h1>
-            <p>Dapatkan informasi terkini dari sumber terpercaya, lengkap dengan diskusi interaktif.</p>
+<body class="bg-stoneWarm-50 text-stoneWarm-900 min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:right-5 sm:translate-x-0 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-stoneWarm-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 w-[90%] max-w-xs">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-msg">Berhasil!</span>
+    </div>
+
+    <!-- =========================================================
+         VIEW 1: MODAL POPUP LOGIN & DAFTAR VIA NOMOR WHATSAPP + PIN
+         (MUNCUL SETELAH 5 DATA LOKAL ATAU SAAT USER KLIK LOGIN)
+    ========================================================= -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-stoneWarm-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stoneWarm-200 max-w-md w-full p-5 sm:p-7 max-h-[92vh] overflow-y-auto relative">
+            <button type="button" id="btn-close-auth" onclick="closeAuthModal()" class="hidden absolute top-4 right-4 w-8 h-8 rounded-full bg-stoneWarm-100 hover:bg-stoneWarm-200 text-stoneWarm-800 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-4">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 bg-stoneWarm-900 text-amber-400 rounded-2xl flex items-center justify-center text-lg sm:text-xl mx-auto mb-2 shadow-md">
+                    <i class="fa-solid fa-lock-open"></i>
+                </div>
+                <span id="auth-modal-badge" class="inline-block bg-amber-100 text-amber-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Verifikasi Akun WhatsApp</span>
+                <h1 class="text-base sm:text-lg font-extrabold text-stoneWarm-900 tracking-tight">Masuk untuk Melanjutkan Catatan</h1>
+                <p class="text-xs text-stoneWarm-600 mt-1">Gratis! Masukkan No. WA & PIN Anda untuk menyimpan lebih banyak catatan & mencadangkan data.</p>
+            </div>
+
+            <!-- Tab Masuk vs Daftar PIN -->
+            <div class="grid grid-cols-2 gap-1.5 bg-stoneWarm-100 p-1 rounded-xl mb-4">
+                <button type="button" id="btn-mode-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-white text-stoneWarm-900 shadow-sm transition-all">
+                    Sudah Punya PIN
+                </button>
+                <button type="button" id="btn-mode-register" onclick="switchAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-stoneWarm-600 hover:text-stoneWarm-900 transition-all">
+                    Minta PIN Baru
+                </button>
+            </div>
+
+            <!-- FORM LOGIN -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-stoneWarm-800 mb-1">Nomor WhatsApp Anda</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-emerald-600">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                        </span>
+                        <input type="tel" id="login-wa" required placeholder="Contoh: 081234567890" 
+                            class="w-full pl-10 pr-4 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stoneWarm-800 mb-1">Kode Sandi (PIN 6 Digit)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stoneWarm-600">
+                            <i class="fa-solid fa-key text-sm"></i>
+                        </span>
+                        <input type="tel" inputmode="numeric" id="login-pin" required maxlength="6" placeholder="Masukkan 6 digit PIN" 
+                            class="w-full pl-10 pr-4 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-sm font-mono tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-login-submit" class="w-full bg-stoneWarm-900 hover:bg-stoneWarm-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl transition-all shadow-md text-sm flex items-center justify-center gap-2">
+                    <span>Masuk & Lanjutkan</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- FORM MINTA PIN BARU -->
+            <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-stoneWarm-800 mb-1">Masukkan Nomor WhatsApp Aktif</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-emerald-600">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                        </span>
+                        <input type="tel" id="reg-wa" required placeholder="Contoh: 081234567890" 
+                            class="w-full pl-10 pr-4 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                    </div>
+                    <p class="text-[11px] text-stoneWarm-600 mt-1">Sistem membuatkan Kode Sandi (PIN) khusus untuk nomor WA Anda secara gratis.</p>
+                </div>
+
+                <button type="submit" id="btn-reg-submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3 rounded-xl transition-all shadow-md text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Buat Kode Sandi (PIN)</span>
+                </button>
+
+                <!-- Kotak Hasil PIN Baru -->
+                <div id="pin-result-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-center space-y-2">
+                    <div class="text-xs font-bold text-amber-900">Kode Sandi (PIN) Anda Siap!</div>
+                    <div id="generated-pin-text" class="text-xl font-mono font-extrabold tracking-widest text-stoneWarm-900 bg-white py-1.5 rounded-xl border border-amber-200">
+                        000000
+                    </div>
+                    <p class="text-[11px] text-amber-800">Simpan PIN ini agar bisa masuk dari HP/Laptop lain.</p>
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" onclick="sendPinToSelfWA()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp"></i> Simpan ke WA
+                        </button>
+                        <button type="button" onclick="autoLoginAfterRegister()" class="flex-1 bg-stoneWarm-900 hover:bg-stoneWarm-800 text-white text-xs font-bold py-2 px-3 rounded-xl">
+                            Masuk &rarr;
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- SLOT BANNER PROMO DINAMIS (DALAM POPUP LOGIN) -->
+            <div id="promo-slot-login" class="mt-4"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2: MODAL POPUP LINK GOOGLE SHEET PRIBADI
+         (MUNCUL SETELAH PENYIMPANAN LOKAL PENUH / 250 DATA)
+    ========================================================= -->
+    <div id="setup-sheet-modal" class="hidden fixed inset-0 z-50 bg-stoneWarm-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stoneWarm-200 max-w-lg w-full p-5 sm:p-7 space-y-4 max-h-[92vh] overflow-y-auto relative">
+            <button type="button" id="btn-close-sheet-modal" onclick="closeSetupSheetModal()" class="hidden absolute top-4 right-4 w-8 h-8 rounded-full bg-stoneWarm-100 hover:bg-stoneWarm-200 text-stoneWarm-800 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="border-b border-stoneWarm-100 pb-3 pr-8">
+                <span id="sheet-modal-badge" class="text-[10px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider">Penyimpanan Lokal Penuh (250 Data)</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-stoneWarm-900 mt-1">Hubungkan Google Sheet Pribadi</h2>
+            </div>
+
+            <p class="text-xs text-stoneWarm-700 leading-relaxed">
+                Memori lokal perangkat Anda sudah mencapai batas <strong>250 catatan</strong>. Hubungkan file Google Sheets pribadi Anda sekarang agar dapat menyimpan catatan tanpa batas dan <strong>otomatis memindahkan</strong> seluruh data lokal Anda ke Google Sheets:
+            </p>
+
+            <!-- Tombol Pintasan 1-Klik Buat Sheet Baru -->
+            <div class="bg-stoneWarm-50 border border-stoneWarm-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-stoneWarm-900">1. Buat File Baru:</span>
+                    <a href="https://sheets.new" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-plus"></i> Buat Sheet Baru
+                    </a>
+                </div>
+                <div class="text-xs text-stoneWarm-700 space-y-1 border-t border-stoneWarm-200/70 pt-2 leading-relaxed">
+                    <p><strong>2. Atur Izin (Wajib):</strong> Klik tombol <strong>Bagikan (Share)</strong> di pojok kanan atas Sheet &rarr; ubah akses umum menjadi <strong>"Siapa saja yang memiliki link"</strong> &rarr; ubah peran menjadi <strong>"Editor"</strong>.</p>
+                    <p><strong>3. Salin Link-nya</strong> lalu tempel di bawah ini:</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleSaveUserSheet(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-stoneWarm-800 mb-1">Tempel Link Google Sheet Anda</label>
+                    <input type="url" id="user-sheet-url" required placeholder="https://docs.google.com/spreadsheets/d/..." 
+                        class="w-full px-3.5 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                </div>
+
+                <button type="submit" id="btn-save-sheet" class="w-full bg-stoneWarm-900 hover:bg-stoneWarm-800 text-white font-bold py-3.5 rounded-xl transition-all shadow-md text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Hubungkan & Sinkronkan Data</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 3: APLIKASI UTAMA (LANGSUNG TERBUKA - MOBILE FIRST)
+    ========================================================= -->
+    <div id="app-view" class="flex-1 flex flex-col">
+        <!-- Top Header -->
+        <header class="bg-stoneWarm-900 text-white sticky top-0 z-30 shadow-sm">
+            <div class="max-w-3xl mx-auto px-3.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid fa-scissors text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-bold leading-tight flex items-center gap-1.5">
+                            <span class="truncate">Catatan Jahit</span>
+                            <!-- Badge jika Google Sheet sudah terhubung -->
+                            <a id="header-sheet-link" href="#" target="_blank" title="Buka file Google Sheets Anda" class="hidden text-[10px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 px-2.5 py-0.5 rounded-full font-medium flex items-center gap-1 shrink-0">
+                                <i class="fa-solid fa-file-excel text-[9px]"></i>
+                                <span id="sheet-badge" class="max-w-[120px] sm:max-w-[180px] truncate">Sheet Terhubung</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i>
+                            </a>
+                            <!-- Badge kuota lokal jika belum pakai Google Sheet -->
+                            <span id="header-local-badge" class="hidden text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-medium shrink-0">
+                                Lokal
+                            </span>
+                        </div>
+                        <div class="text-[10px] sm:text-[11px] text-stoneWarm-300 flex items-center gap-1">
+                            <i id="header-user-icon" class="fa-solid fa-book-open text-amber-400"></i>
+                            <span id="display-user-wa">Penyimpanan Perangkat</span>
+                            <span id="offline-indicator" class="hidden text-[9px] bg-rose-500/30 text-rose-200 px-1.5 py-0.2 rounded font-bold ml-1">Offline</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="hidden text-xs bg-emerald-500 hover:bg-emerald-400 text-stoneWarm-900 font-extrabold px-2.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 shadow-sm" title="Pasang ke Layar Utama HP">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Install</span>
+                    </button>
+                    <button id="btn-header-login" onclick="openAuthModal(true)" class="text-xs bg-amber-500 hover:bg-amber-400 text-stoneWarm-900 font-bold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Masuk</span>
+                    </button>
+                    <button id="btn-header-logout" onclick="logoutSession()" class="hidden text-xs bg-rose-900/60 hover:bg-rose-800 text-rose-100 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5" title="Keluar">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs (Sticky di bawah header) -->
+        <div class="bg-white border-b border-stoneWarm-200 sticky top-14 sm:top-16 z-20">
+            <div class="max-w-3xl mx-auto px-3.5 sm:px-4 grid grid-cols-2 gap-2 py-2">
+                <button onclick="switchTab('form')" id="tab-btn-form" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-stoneWarm-900 text-white transition-all flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square"></i> Catat Baru
+                </button>
+                <button onclick="switchTab('history')" id="tab-btn-history" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-stoneWarm-100 text-stoneWarm-800 hover:bg-stoneWarm-200 transition-all flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-chart-simple"></i> Rekap & Riwayat (<span id="history-count">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 1: FORM INPUT -->
+        <main id="tab-form" class="max-w-3xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6 flex-1 space-y-5">
+            <form id="order-form" onsubmit="submitOrder(event)" class="bg-white rounded-3xl shadow-sm border border-stoneWarm-200 p-4 sm:p-6 space-y-4">
+                
+                <!-- Baris 1: Tanggal & No Nota -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-bold text-stoneWarm-800 mb-1">Tanggal Masuk</label>
+                        <input type="date" id="f-tanggal" required class="w-full px-3 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-bold text-stoneWarm-800 mb-1">No. Nota / Urutan</label>
+                        <input type="text" id="f-nota" required placeholder="NOTA-001" class="w-full px-3 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-xs sm:text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                    </div>
+                </div>
+
+                <!-- Baris 2: Identitas Pelanggan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-stoneWarm-100">
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-bold text-stoneWarm-800 mb-1">Nama Pelanggan</label>
+                        <input type="text" id="f-pelanggan" required placeholder="Nama pemilik pakaian" class="w-full px-3.5 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-bold text-stoneWarm-800 mb-1">No. WA Pelanggan <span class="font-normal text-stoneWarm-600">(opsional)</span></label>
+                        <input type="tel" id="f-wa-pelanggan" placeholder="Contoh: 0812xxx" class="w-full px-3.5 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                    </div>
+                </div>
+
+                <!-- Baris 3: Dropdown Kategori & Keterangan -->
+                <div class="space-y-3 pt-1 border-t border-stoneWarm-100">
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-bold text-stoneWarm-800 mb-1">Jenis Layanan</label>
+                        <select id="f-kategori" onchange="updatePlaceholderByCategory()" class="w-full px-3.5 py-3 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-sm font-semibold text-stoneWarm-900 focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                            <option value="Permak / Reparasi">✂️ Permak / Reparasi Pakaian</option>
+                            <option value="Jahitan Satuan (Dari Nol)">🧵 Jahitan Satuan (Bikin Baru dari Nol)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-bold text-stoneWarm-800 mb-1">Penjelasan / Keterangan Detail</label>
+                        <textarea id="f-keterangan" rows="3" required placeholder="Contoh: Potong panjang celana jeans 4 cm (lipat asli), kecilkan pinggang 2 cm..." class="w-full px-3.5 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stoneWarm-800"></textarea>
+                    </div>
+                </div>
+
+                <!-- Baris 4: Harga Jasa & Aksesoris -->
+                <div class="bg-stoneWarm-50 p-3.5 sm:p-4 rounded-2xl border border-stoneWarm-200 space-y-3.5">
+                    <div class="text-[11px] font-extrabold text-stoneWarm-800 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-calculator text-amber-700"></i> Rincian Biaya & Aksesoris
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-stoneWarm-800 mb-1">Harga Jasa (Rp)</label>
+                            <input type="number" inputmode="numeric" id="f-harga-jasa" oninput="calculateTotals()" required min="0" placeholder="0" class="w-full px-3.5 py-2.5 bg-white border border-stoneWarm-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                        </div>
+                        <div class="grid grid-cols-2 sm:contents gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stoneWarm-800 mb-1">Aksesoris</label>
+                                <input type="text" id="f-aksesoris" placeholder="Resleting, dll" class="w-full px-3 py-2.5 bg-white border border-stoneWarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stoneWarm-800 mb-1">Harga Aksesoris</label>
+                                <input type="number" inputmode="numeric" id="f-harga-aksesoris" oninput="calculateTotals()" min="0" placeholder="0" class="w-full px-3 py-2.5 bg-white border border-stoneWarm-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Pembayaran (DP / Lunas) -->
+                    <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-stoneWarm-200/70">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-stoneWarm-800 mb-1">Pembayaran</label>
+                            <select id="f-status" onchange="handlePaymentStatusChange()" class="w-full px-3 py-2.5 bg-white border border-stoneWarm-200 rounded-xl text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                                <option value="DP">⏳ DP (Uang Muka)</option>
+                                <option value="Lunas">✅ Lunas</option>
+                                <option value="Belum Bayar">❌ Belum Bayar</option>
+                            </select>
+                        </div>
+                        <div id="dp-input-wrapper">
+                            <label class="block text-[11px] font-semibold text-stoneWarm-800 mb-1">Nominal DP (Rp)</label>
+                            <input type="number" inputmode="numeric" id="f-jumlah-bayar" oninput="calculateTotals()" min="0" placeholder="0" class="w-full px-3 py-2.5 bg-white border border-stoneWarm-200 rounded-xl text-sm font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                        </div>
+                    </div>
+
+                    <!-- Summary Box -->
+                    <div class="bg-white rounded-xl p-3 border border-stoneWarm-200 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] sm:text-[11px] text-stoneWarm-600">Total Biaya</div>
+                            <div id="display-total-biaya" class="text-base sm:text-lg font-extrabold text-stoneWarm-900">Rp 0</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] sm:text-[11px] text-stoneWarm-600">Sisa Tagihan</div>
+                            <div id="display-sisa-bayar" class="text-sm sm:text-base font-extrabold text-amber-700">Rp 0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button type="submit" id="btn-submit" class="flex-1 bg-stoneWarm-900 hover:bg-stoneWarm-800 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl transition-all shadow-md text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span id="btn-submit-text">Simpan Catatan</span>
+                    </button>
+                    <button type="button" onclick="sendWhatsAppReceipt()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl transition-all shadow-sm text-sm flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Kirim Nota WA</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- SLOT BANNER PROMO DINAMIS (DALAM FORM) -->
+            <div id="promo-slot-form"></div>
+        </main>
+
+        <!-- TAB 2: REKAP SPEKTRUM MINIMALIS + HISTORY LIST -->
+        <section id="tab-history" class="hidden max-w-3xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6 flex-1 space-y-4">
+            
+            <!-- KARTU ANALISIS & SPEKTRUM RINGAN (CSS MURNI - ANTI LEMOT) -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-stoneWarm-200 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Analisis Cepat</span>
+                        <h3 class="text-sm sm:text-base font-extrabold text-stoneWarm-900 mt-0.5">Rekap & Spektrum Usaha</h3>
+                    </div>
+                    <select id="stats-period" onchange="updateAnalytics()" class="bg-stoneWarm-50 border border-stoneWarm-200 text-xs font-bold text-stoneWarm-800 rounded-xl px-2.5 py-1.5 focus:outline-none">
+                        <option value="all">Semua Waktu</option>
+                        <option value="month">Bulan Ini</option>
+                        <option value="7days">7 Hari Terakhir</option>
+                    </select>
+                </div>
+
+                <!-- 3 Kartu Metrik Utama -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-stoneWarm-50 p-2.5 sm:p-3 rounded-2xl border border-stoneWarm-100">
+                        <div class="text-[10px] text-stoneWarm-600 font-medium">Total Omzet</div>
+                        <div id="stat-omzet" class="text-xs sm:text-sm font-extrabold text-stoneWarm-900 mt-0.5 truncate">Rp 0</div>
+                    </div>
+                    <div class="bg-emerald-50/70 p-2.5 sm:p-3 rounded-2xl border border-emerald-100">
+                        <div class="text-[10px] text-emerald-700 font-medium">Uang Masuk</div>
+                        <div id="stat-masuk" class="text-xs sm:text-sm font-extrabold text-emerald-800 mt-0.5 truncate">Rp 0</div>
+                    </div>
+                    <div class="bg-amber-50/70 p-2.5 sm:p-3 rounded-2xl border border-amber-100">
+                        <div class="text-[10px] text-amber-800 font-medium">Sisa Piutang</div>
+                        <div id="stat-piutang" class="text-xs sm:text-sm font-extrabold text-amber-900 mt-0.5 truncate">Rp 0</div>
+                    </div>
+                </div>
+
+                <!-- Spektrum Perbandingan Permak vs Jahitan Satuan -->
+                <div class="space-y-1.5 pt-1">
+                    <div class="flex justify-between text-[11px] font-bold">
+                        <span class="text-stoneWarm-800"><i class="fa-solid fa-scissors text-amber-600 mr-1"></i> Permak (<span id="pct-permak">0%</span>)</span>
+                        <span class="text-stoneWarm-800">Jahit Baru (<span id="pct-jahit">0%</span>) <i class="fa-solid fa-shirt text-stoneWarm-600 ml-1"></i></span>
+                    </div>
+                    <div class="w-full h-3 bg-stoneWarm-100 rounded-full overflow-hidden flex p-0.5 gap-0.5">
+                        <div id="bar-permak" style="width: 50%" class="spectrum-bar h-full bg-amber-500 rounded-l-full"></div>
+                        <div id="bar-jahit" style="width: 50%" class="spectrum-bar h-full bg-stoneWarm-800 rounded-r-full"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-stoneWarm-600">
+                        <span id="val-permak">0 nota • Rp 0</span>
+                        <span id="val-jahit">0 nota • Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Spektrum Batang 7 Hari Terakhir (Minimalis Ringan) -->
+                <div class="pt-2 border-t border-stoneWarm-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-stoneWarm-800">Spektrum Pemasukan 7 Hari Terakhir</span>
+                        <span id="peak-day-label" class="text-[10px] text-stoneWarm-600 font-medium">Puncak: Rp 0</span>
+                    </div>
+                    <div id="daily-spectrum-chart" class="h-24 flex items-end justify-between gap-1.5 pt-4 px-1 bg-stoneWarm-50/70 rounded-2xl p-2.5 border border-stoneWarm-100">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLOT BANNER PROMO DINAMIS (HALAMAN REKAP) -->
+            <div id="promo-slot-history"></div>
+
+            <!-- Filter & Pencarian Riwayat -->
+            <div class="flex items-center gap-1.5 pt-1">
+                <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-stoneWarm-400 text-xs">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" id="search-history" onkeyup="filterHistory()" placeholder="Cari nota, nama, ket..." class="w-full pl-8 pr-2.5 py-2 bg-white border border-stoneWarm-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-stoneWarm-800">
+                </div>
+                <select id="filter-status-history" onchange="filterHistory()" class="bg-white border border-stoneWarm-200 rounded-xl px-2 py-2 text-xs font-bold text-stoneWarm-800 focus:outline-none">
+                    <option value="all">Semua</option>
+                    <option value="DP">DP</option>
+                    <option value="Belum Bayar">Belum</option>
+                    <option value="Lunas">Lunas</option>
+                </select>
+                <button onclick="fetchSheetData()" class="bg-stoneWarm-900 hover:bg-stoneWarm-800 text-white p-2 sm:px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0" title="Segarkan Data">
+                    <i id="refresh-icon" class="fa-solid fa-rotate"></i>
+                    <span class="hidden sm:inline">Segarkan</span>
+                </button>
+            </div>
+
+            <!-- Daftar Riwayat Compact (Menyatu dengan Background & Super Ringan) -->
+            <div class="pb-8">
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-stoneWarm-600 px-1 pb-1.5 border-b border-stoneWarm-200">
+                    <span>Daftar Catatan (<span id="filtered-count">0</span>)</span>
+                    <span>Nominal & Aksi</span>
+                </div>
+                <div id="history-list" class="divide-y divide-stoneWarm-200/80">
+                    <div class="py-8 text-center text-xs text-stoneWarm-600">
+                        Belum ada catatan tersimpan.
+                    </div>
+                </div>
+                <div id="load-more-wrapper" class="hidden pt-3 text-center">
+                    <button type="button" onclick="loadMoreHistory()" class="text-xs font-bold text-stoneWarm-800 bg-stoneWarm-200/70 hover:bg-stoneWarm-200 px-4 py-2 rounded-xl transition-colors">
+                        Muat Catatan Sebelumnya...
+                    </button>
+                </div>
+            </div>
         </section>
-        <section class="news">
-            <article>
-                <h2>Judul Berita 1</h2>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit...</p>
-            </article>
-            <article>
-                <h2>Judul Berita 2</h2>
-                <p>Proin sed nisl nec nulla malesuada dapibus...</p>
-            </article>
-        </section>
-    </main>
-    <footer>
-        <p>&copy; 2025 NEWSHUB. Semua hak dilindungi.</p>
-    </footer>
-    <script src="script.js"></script>
+    </div>
+
+    <!-- =========================================================
+         MODAL EDIT CATATAN (UBAH STATUS DP / BELUM BAYAR / LUNAS & DETAIL)
+    ========================================================= -->
+    <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-stoneWarm-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stoneWarm-200 max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-stoneWarm-100 flex items-center justify-between bg-stoneWarm-50">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Perbarui Data</span>
+                    <h3 class="text-sm sm:text-base font-extrabold text-stoneWarm-900">Edit Catatan & Status Bayar</h3>
+                </div>
+                <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-stoneWarm-200/70 hover:bg-stoneWarm-200 text-stoneWarm-800 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitEditOrder(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
+                <input type="hidden" id="edit-row-index">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-stoneWarm-800 mb-1">Tanggal</label>
+                        <input type="date" id="edit-tanggal" required class="w-full px-3 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-stoneWarm-800 mb-1">No. Nota</label>
+                        <input type="text" id="edit-nota" required class="w-full px-3 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-xs font-mono font-bold focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-stoneWarm-800 mb-1">Nama Pelanggan</label>
+                        <input type="text" id="edit-pelanggan" required class="w-full px-3 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-stoneWarm-800 mb-1">No. WA Pelanggan</label>
+                        <input type="tel" id="edit-wa-pelanggan" class="w-full px-3 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-xs focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stoneWarm-800 mb-1">Jenis Layanan</label>
+                    <select id="edit-kategori" class="w-full px-3 py-2.5 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-xs font-semibold focus:outline-none">
+                        <option value="Permak / Reparasi">✂️ Permak / Reparasi Pakaian</option>
+                        <option value="Jahitan Satuan (Dari Nol)">🧵 Jahitan Satuan (Bikin Baru dari Nol)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stoneWarm-800 mb-1">Keterangan Detail</label>
+                    <textarea id="edit-keterangan" rows="2" required class="w-full px-3 py-2 bg-stoneWarm-50 border border-stoneWarm-200 rounded-xl text-xs focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 bg-stoneWarm-50 p-3 rounded-2xl border border-stoneWarm-200">
+                    <div>
+                        <label class="block text-[10px] font-bold text-stoneWarm-800 mb-1">Harga Jasa</label>
+                        <input type="number" inputmode="numeric" id="edit-harga-jasa" oninput="calculateEditTotals()" required min="0" class="w-full px-2.5 py-2 bg-white border border-stoneWarm-200 rounded-xl text-xs font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-stoneWarm-800 mb-1">Aksesoris</label>
+                        <input type="text" id="edit-aksesoris" class="w-full px-2.5 py-2 bg-white border border-stoneWarm-200 rounded-xl text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-stoneWarm-800 mb-1">Harga Aks.</label>
+                        <input type="number" inputmode="numeric" id="edit-harga-aksesoris" oninput="calculateEditTotals()" min="0" class="w-full px-2.5 py-2 bg-white border border-stoneWarm-200 rounded-xl text-xs font-bold focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
+                    <div>
+                        <label class="block font-bold text-stoneWarm-900 mb-1">Status Pembayaran</label>
+                        <select id="edit-status" onchange="handleEditStatusChange()" class="w-full px-3 py-2.5 bg-white border border-stoneWarm-200 rounded-xl text-xs font-extrabold focus:outline-none">
+                            <option value="DP">⏳ DP (Uang Muka)</option>
+                            <option value="Belum Bayar">❌ Belum Bayar</option>
+                            <option value="Lunas">✅ Lunas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-stoneWarm-900 mb-1">Sudah Dibayar / DP (Rp)</label>
+                        <input type="number" inputmode="numeric" id="edit-jumlah-bayar" oninput="calculateEditTotals()" min="0" class="w-full px-3 py-2.5 bg-white border border-stoneWarm-200 rounded-xl text-xs font-bold text-emerald-700 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between bg-stoneWarm-900 text-white px-4 py-3 rounded-2xl">
+                    <div>
+                        <span class="text-[10px] text-stoneWarm-300 block">Total Biaya</span>
+                        <span id="edit-display-total" class="text-sm font-extrabold">Rp 0</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] text-stoneWarm-300 block">Sisa Tagihan</span>
+                        <span id="edit-display-sisa" class="text-sm font-extrabold text-amber-400">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 bg-stoneWarm-100 hover:bg-stoneWarm-200 text-stoneWarm-800 font-bold py-3 rounded-xl">
+                        Batal
+                    </button>
+                    <button type="submit" id="btn-save-edit" class="flex-1 bg-stoneWarm-900 hover:bg-stoneWarm-800 text-white font-bold py-3 rounded-xl shadow-md flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI ADMIN (GANTI DENGAN URL WEB APP MASTER APPS SCRIPT ANDA)
+        // =========================================================================
+        const MASTER_SCRIPT_URL = "https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_MASTER_ANDA/exec";
+
+        // =========================================================================
+        // 2. PROMO CADANGAN (OTOMATIS DIGANTIKAN OLEH ISI TAB 'PROMO_ITEMS' DI SHEET ADMIN)
+        // =========================================================================
+        let PROMO_ITEMS = [
+            {
+                badge: "Promo Layanan",
+                title: "PASTIPASS - Jasa Permak & Konveksi Bandung",
+                desc: "Overload jahitan atau butuh permak pakaian rapi & cepat? Cek daftar harga & klaim diskon 10%!",
+                btnText: "Cek Harga",
+                url: "https://wa.me/6281234567890?text=Halo%20PASTIPASS,%20saya%20mau%20tanya%20layanan%20permak%20%26%20konveksi",
+                icon: "fa-scissors",
+                theme: "dark"
+            }
+        ];
+
+        let currentPromoIndex = 0;
+        let promoInterval = null;
+
+        const GUEST_LOCAL_LIMIT = 5;
+        const LOGGED_LOCAL_LIMIT = 250;
+        const LOCAL_RECORDS_KEY = 'pp_local_records_v1';
+        const OFFLINE_QUEUE_KEY = 'pp_offline_sync_queue_v1';
+        const CACHED_SHEET_RECORDS_KEY = 'pp_cached_sheet_records_v1';
+
+        function getOfflineQueue() {
+            try {
+                const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+        }
+
+        function saveOfflineQueue(queue) {
+            try {
+                localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 3. REGISTRASI SERVICE WORKER (/sw.js) & TOMBOL INSTALL PWA
+        // =========================================================================
+        let deferredInstallPrompt = null;
+
+        function setupPWA() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch((err) => {
+                    console.log('Service Worker tidak terdaftar:', err);
+                });
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) installBtn.classList.add('hidden');
+                showToast('Aplikasi berhasil di-install ke layar utama!');
+            });
+        }
+
+        async function triggerInstallPWA() {
+            if (!deferredInstallPrompt) {
+                showToast('Gunakan menu browser (Titik Tiga / Bagikan) -> Tambahkan ke Layar Utama.');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                document.getElementById('btn-install-pwa').classList.add('hidden');
+            }
+        }
+
+        function updateOnlineStatusUI() {
+            const offlineEl = document.getElementById('offline-indicator');
+            if (!offlineEl) return;
+            if (navigator.onLine) {
+                offlineEl.classList.add('hidden');
+                syncOfflineQueueToSheet();
+            } else {
+                offlineEl.classList.remove('hidden');
+            }
+        }
+
+        async function syncOfflineQueueToSheet() {
+            if (!navigator.onLine || !session.wa || !session.pin || !session.sheetUrl) return;
+            const queue = getOfflineQueue();
+            if (queue.length === 0) return;
+
+            showToast(`Menyinkronkan ${queue.length} catatan offline ke Google Sheet...`);
+            const remaining = [];
+            for (const item of queue) {
+                try {
+                    const res = await fetch(MASTER_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'addRecord',
+                            wa: session.wa,
+                            pin: session.pin,
+                            record: item
+                        })
+                    });
+                    const json = await res.json();
+                    if (json.status !== 'success') remaining.push(item);
+                } catch (e) {
+                    remaining.push(item);
+                }
+            }
+            saveOfflineQueue(remaining);
+            if (remaining.length < queue.length) {
+                showToast('Catatan offline berhasil disinkronkan!');
+                fetchSheetData();
+            }
+        }
+
+        function getLocalRecords() {
+            try {
+                const raw = localStorage.getItem(LOCAL_RECORDS_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalRecords(list) {
+            try {
+                localStorage.setItem(LOCAL_RECORDS_KEY, JSON.stringify(list));
+            } catch (e) {
+                showToast('Memori browser penuh! Hubungkan Google Sheet.', true);
+            }
+        }
+
+        // Helper Multi-Storage (LocalStorage + Cookie 365 hari) agar tidak mudah ter-logout di browser HP/WebView
+        function savePersistentSession(data) {
+            const payload = JSON.stringify(data);
+            try {
+                localStorage.setItem('pp_session_v2', payload);
+                localStorage.setItem('pp_user_wa', data.wa || '');
+                localStorage.setItem('pp_user_pin', data.pin || '');
+                localStorage.setItem('pp_user_sheet', data.sheetUrl || '');
+            } catch (e) {}
+            try {
+                const maxAge = 60 * 60 * 24 * 365; // 1 tahun
+                document.cookie = `pp_session_v2=${encodeURIComponent(payload)}; path=/; max-age=${maxAge}; SameSite=Lax`;
+            } catch (e) {}
+        }
+
+        function loadPersistentSession() {
+            let parsed = null;
+            try {
+                const raw = localStorage.getItem('pp_session_v2');
+                if (raw) parsed = JSON.parse(raw);
+            } catch (e) {}
+
+            if (!parsed || !parsed.wa) {
+                try {
+                    const wa = localStorage.getItem('pp_user_wa');
+                    const pin = localStorage.getItem('pp_user_pin');
+                    const sheetUrl = localStorage.getItem('pp_user_sheet');
+                    if (wa && pin) parsed = { wa, pin, sheetUrl: sheetUrl || '' };
+                } catch (e) {}
+            }
+
+            if (!parsed || !parsed.wa) {
+                try {
+                    const match = document.cookie.match(/(?:^|;\s*)pp_session_v2=([^;]*)/);
+                    if (match && match[1]) {
+                        parsed = JSON.parse(decodeURIComponent(match[1]));
+                    }
+                } catch (e) {}
+            }
+
+            return parsed && parsed.wa && parsed.pin
+                ? { wa: parsed.wa, pin: parsed.pin, sheetUrl: parsed.sheetUrl || '' }
+                : { wa: '', pin: '', sheetUrl: '' };
+        }
+
+        function clearPersistentSession() {
+            try {
+                localStorage.removeItem('pp_session_v2');
+                localStorage.removeItem('pp_user_wa');
+                localStorage.removeItem('pp_user_pin');
+                localStorage.removeItem('pp_user_sheet');
+            } catch (e) {}
+            try {
+                document.cookie = 'pp_session_v2=; path=/; max-age=0';
+            } catch (e) {}
+        }
+
+        let session = loadPersistentSession();
+        let tempRegData = { wa: '', pin: '' };
+        let allRecords = [];
+        let currentFilteredRecords = [];
+        let visibleHistoryLimit = 25;
+        let pendingOrderAfterModal = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
+            
+            setupPWA();
+            window.addEventListener('online', updateOnlineStatusUI);
+            window.addEventListener('offline', updateOnlineStatusUI);
+            updateOnlineStatusUI();
+
+            // Muat iklan dinamis dari tab PROMO_ITEMS di Sheet Master Admin
+            renderAllPromoSlots();
+            fetchPromosFromAdminSheet();
+            startPromoRotation();
+
+            // Langsung buka aplikasi utama tanpa paksa login di awal
+            if (session.wa && session.pin) {
+                savePersistentSession(session);
+            }
+            initializeAppState();
+        });
+
+        function initializeAppState() {
+            updateHeaderState();
+            if (session.wa && session.pin && session.sheetUrl) {
+                fetchSheetData();
+            } else {
+                loadLocalModeData();
+            }
+        }
+
+        function updateHeaderState() {
+            const isLoggedIn = Boolean(session.wa && session.pin);
+            const hasSheet = Boolean(isLoggedIn && session.sheetUrl);
+
+            const sheetLinkEl = document.getElementById('header-sheet-link');
+            const localBadgeEl = document.getElementById('header-local-badge');
+            const userWaEl = document.getElementById('display-user-wa');
+            const userIconEl = document.getElementById('header-user-icon');
+            const btnLogin = document.getElementById('btn-header-login');
+            const btnLogout = document.getElementById('btn-header-logout');
+            const submitText = document.getElementById('btn-submit-text');
+
+            if (hasSheet) {
+                sheetLinkEl.classList.remove('hidden');
+                sheetLinkEl.href = session.sheetUrl;
+                localBadgeEl.classList.add('hidden');
+                userIconEl.className = 'fa-brands fa-whatsapp text-emerald-400';
+                userWaEl.innerText = session.wa;
+                btnLogin.classList.add('hidden');
+                btnLogout.classList.remove('hidden');
+                submitText.innerText = 'Simpan ke Google Sheet';
+            } else if (isLoggedIn) {
+                sheetLinkEl.classList.add('hidden');
+                localBadgeEl.classList.remove('hidden');
+                localBadgeEl.innerText = `Lokal: ${allRecords.length}/${LOGGED_LOCAL_LIMIT}`;
+                userIconEl.className = 'fa-brands fa-whatsapp text-emerald-400';
+                userWaEl.innerText = session.wa;
+                btnLogin.classList.add('hidden');
+                btnLogout.classList.remove('hidden');
+                submitText.innerText = 'Simpan Catatan';
+            } else {
+                sheetLinkEl.classList.add('hidden');
+                localBadgeEl.classList.add('hidden');
+                userIconEl.className = 'fa-solid fa-book-open text-amber-400';
+                userWaEl.innerText = 'Penyimpanan Perangkat';
+                btnLogin.classList.remove('hidden');
+                btnLogout.classList.add('hidden');
+                submitText.innerText = 'Simpan Catatan';
+            }
+        }
+
+        function loadLocalModeData() {
+            const localList = getLocalRecords();
+            allRecords = localList.map((r, idx) => ({
+                ...r,
+                rowIndex: idx + 1,
+                isLocal: true
+            })).reverse();
+
+            document.getElementById('history-count').innerText = allRecords.length;
+            updateHeaderState();
+            suggestNextNotaNumber(allRecords.length);
+            updateAnalytics();
+            filterHistory();
+        }
+
+        async function fetchPromosFromAdminSheet() {
+            if (MASTER_SCRIPT_URL.includes("GANTI_DENGAN_ID")) return;
+            try {
+                const res = await fetch(`${MASTER_SCRIPT_URL}?action=getPromos`);
+                const json = await res.json();
+                if (json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
+                    PROMO_ITEMS = json.data;
+                    currentPromoIndex = 0;
+                    renderAllPromoSlots();
+                    startPromoRotation();
+                }
+            } catch (err) {
+                console.log('Menggunakan promo default.');
+            }
+        }
+
+        // --- SISTEM BANNER PROMO DINAMIS (ROTASI & GESER MANUAL) ---
+        function renderAllPromoSlots() {
+            if (!PROMO_ITEMS || PROMO_ITEMS.length === 0) return;
+            const item = PROMO_ITEMS[currentPromoIndex];
+            const isDark = item.theme === 'dark';
+
+            const cardClass = isDark
+                ? 'bg-gradient-to-r from-stoneWarm-900 to-stoneWarm-800 text-white border-stoneWarm-700'
+                : 'bg-gradient-to-r from-amber-50 to-amber-100/80 text-stoneWarm-900 border-amber-200';
+
+            const badgeClass = isDark
+                ? 'bg-amber-400 text-stoneWarm-900'
+                : 'bg-stoneWarm-900 text-amber-400';
+
+            const descClass = isDark ? 'text-stoneWarm-300' : 'text-stoneWarm-700';
+
+            const btnClass = isDark
+                ? 'bg-amber-400 hover:bg-amber-300 text-stoneWarm-900'
+                : 'bg-stoneWarm-900 hover:bg-stoneWarm-800 text-white';
+
+            const dotsHtml = PROMO_ITEMS.length > 1
+                ? `<div class="flex items-center gap-1 mt-2">
+                    ${PROMO_ITEMS.map((_, idx) => `
+                        <button type="button" onclick="goToPromo(${idx})" aria-label="Promo ${idx + 1}"
+                            class="h-1.5 rounded-full transition-all ${idx === currentPromoIndex ? 'w-4 bg-amber-500' : 'w-1.5 bg-stoneWarm-400/40'}">
+                        </button>
+                    `).join('')}
+                   </div>`
+                : '';
+
+            const html = `
+                <div class="${cardClass} rounded-2xl p-3.5 sm:p-4 shadow-sm border transition-all duration-300">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${isDark ? 'bg-white/10 text-amber-400' : 'bg-amber-200/70 text-stoneWarm-900'} flex items-center justify-center text-base shrink-0 mt-0.5">
+                                <i class="fa-solid ${item.icon}"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9px] font-extrabold uppercase tracking-wider ${badgeClass} px-2 py-0.5 rounded-full">${item.badge}</span>
+                                    <span class="text-[9px] opacity-60">Iklan</span>
+                                </div>
+                                <h4 class="text-xs sm:text-sm font-bold leading-snug mt-1 truncate">${item.title}</h4>
+                                <p class="text-[11px] ${descClass} line-clamp-2 mt-0.5 leading-relaxed">${item.desc}</p>
+                                ${dotsHtml}
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            <a href="${item.url}" target="_blank" class="${btnClass} font-extrabold text-[11px] sm:text-xs px-3 py-2 rounded-xl transition-all shadow-sm whitespace-nowrap">
+                                ${item.btnText}
+                            </a>
+                            ${PROMO_ITEMS.length > 1 ? `
+                                <button type="button" onclick="nextPromo()" class="text-[10px] opacity-70 hover:opacity-100 flex items-center gap-1 px-1">
+                                    <span>Lanjut</span> <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            ['promo-slot-login', 'promo-slot-form', 'promo-slot-history'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = html;
+            });
+        }
+
+        function nextPromo() {
+            currentPromoIndex = (currentPromoIndex + 1) % PROMO_ITEMS.length;
+            renderAllPromoSlots();
+        }
+
+        function goToPromo(idx) {
+            currentPromoIndex = idx;
+            renderAllPromoSlots();
+            startPromoRotation();
+        }
+
+        function startPromoRotation() {
+            if (promoInterval) clearInterval(promoInterval);
+            if (PROMO_ITEMS.length > 1) {
+                promoInterval = setInterval(nextPromo, 15000);
+            }
+        }
+
+        // --- NOTIFIKASI TOAST ---
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').innerText = msg;
+            icon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-base'
+                : 'fa-solid fa-circle-check text-emerald-400 text-base';
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        function checkMasterUrlConfigured() {
+            if (MASTER_SCRIPT_URL.includes("GANTI_DENGAN_ID")) {
+                showToast("Admin belum mengatur MASTER_SCRIPT_URL di kode HTML!", true);
+                return false;
+            }
+            return true;
+        }
+
+        // --- AUTH & REGISTER PIN (POPUP MODAL) ---
+        function openAuthModal(canClose = true, customBadge = '') {
+            const modal = document.getElementById('auth-modal');
+            const closeBtn = document.getElementById('btn-close-auth');
+            const badgeEl = document.getElementById('auth-modal-badge');
+
+            closeBtn.classList.toggle('hidden', !canClose);
+            badgeEl.innerText = customBadge || 'Masuk Akun WhatsApp';
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            pendingOrderAfterModal = null;
+        }
+
+        function switchAuthMode(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+
+            document.getElementById('btn-mode-login').className = isLogin
+                ? 'py-2.5 rounded-lg text-xs font-bold bg-white text-stoneWarm-900 shadow-sm transition-all'
+                : 'py-2.5 rounded-lg text-xs font-bold text-stoneWarm-600 hover:text-stoneWarm-900 transition-all';
+
+            document.getElementById('btn-mode-register').className = !isLogin
+                ? 'py-2.5 rounded-lg text-xs font-bold bg-white text-stoneWarm-900 shadow-sm transition-all'
+                : 'py-2.5 rounded-lg text-xs font-bold text-stoneWarm-600 hover:text-stoneWarm-900 transition-all';
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            if (!checkMasterUrlConfigured()) return;
+
+            const wa = document.getElementById('reg-wa').value.trim();
+            const btn = document.getElementById('btn-reg-submit');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memproses PIN...';
+
+            try {
+                const res = await fetch(MASTER_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'register', wa })
+                });
+                const json = await res.json();
+
+                if (json.status === 'success' || json.status === 'exists') {
+                    tempRegData = { wa: json.wa, pin: json.pin };
+                    document.getElementById('generated-pin-text').innerText = json.pin;
+                    document.getElementById('pin-result-box').classList.remove('hidden');
+                    showToast(json.message);
+                } else {
+                    showToast(json.message, true);
+                }
+            } catch (err) {
+                showToast('Gagal terhubung ke server Admin.', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        function sendPinToSelfWA() {
+            if (!tempRegData.wa || !tempRegData.pin) return;
+            let phone = tempRegData.wa.replace(/\D/g, '');
+            if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+            const msg = `Halo! Ini Kode Sandi (PIN) masuk Buku Catatan Jahit & Permak:\n\nNo. WA: *${tempRegData.wa}*\nKode PIN: *${tempRegData.pin}*\n\nSimpan pesan ini agar mudah login kapan saja.`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function autoLoginAfterRegister() {
+            document.getElementById('login-wa').value = tempRegData.wa;
+            document.getElementById('login-pin').value = tempRegData.pin;
+            switchAuthMode('login');
+            document.getElementById('form-login').dispatchEvent(new Event('submit'));
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            if (!checkMasterUrlConfigured()) return;
+
+            const wa = document.getElementById('login-wa').value.trim();
+            const pin = document.getElementById('login-pin').value.trim();
+            const btn = document.getElementById('btn-login-submit');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memeriksa PIN...';
+
+            try {
+                const res = await fetch(MASTER_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'login', wa, pin })
+                });
+                const json = await res.json();
+
+                if (json.status === 'success') {
+                    session = { wa: json.wa, pin: json.pin, sheetUrl: json.sheetUrl || '' };
+                    savePersistentSession(session);
+                    document.getElementById('auth-modal').classList.add('hidden');
+
+                    showToast('Berhasil masuk!');
+                    updateHeaderState();
+
+                    if (pendingOrderAfterModal) {
+                        const orderToSave = pendingOrderAfterModal;
+                        pendingOrderAfterModal = null;
+                        await processSaveOrder(orderToSave);
+                    } else if (session.sheetUrl) {
+                        fetchSheetData();
+                    } else {
+                        loadLocalModeData();
+                    }
+                } else {
+                    showToast(json.message, true);
+                }
+            } catch (err) {
+                showToast('Gagal memeriksa login ke server.', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        // --- SETUP & HUBUNGKAN GOOGLE SHEET PRIBADI USER (POPUP MODAL) ---
+        function openSetupSheetModal(canClose = true) {
+            const modal = document.getElementById('setup-sheet-modal');
+            const closeBtn = document.getElementById('btn-close-sheet-modal');
+            closeBtn.classList.toggle('hidden', !canClose);
+
+            if (session.sheetUrl) {
+                document.getElementById('user-sheet-url').value = session.sheetUrl;
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeSetupSheetModal() {
+            document.getElementById('setup-sheet-modal').classList.add('hidden');
+            pendingOrderAfterModal = null;
+        }
+
+        async function handleSaveUserSheet(e) {
+            e.preventDefault();
+            const sheetUrl = document.getElementById('user-sheet-url').value.trim();
+            if (!sheetUrl.includes('docs.google.com/spreadsheets')) {
+                showToast('Masukkan link Google Spreadsheets yang valid!', true);
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-sheet');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menghubungkan & Migrasi...';
+
+            try {
+                const res = await fetch(MASTER_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'saveSheetUrl',
+                        wa: session.wa,
+                        pin: session.pin,
+                        sheetUrl
+                    })
+                });
+                const json = await res.json();
+
+                if (json.status === 'success') {
+                    session.sheetUrl = json.sheetUrl;
+                    savePersistentSession(session);
+                    document.getElementById('setup-sheet-modal').classList.add('hidden');
+
+                    const localExisting = getLocalRecords();
+                    if (localExisting.length > 0) {
+                        showToast(`Memindahkan ${localExisting.length} catatan lokal ke Sheet...`);
+                        for (const item of localExisting) {
+                            await fetch(MASTER_SCRIPT_URL, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify({
+                                    action: 'addRecord',
+                                    wa: session.wa,
+                                    pin: session.pin,
+                                    record: item
+                                })
+                            });
+                        }
+                        localStorage.removeItem(LOCAL_RECORDS_KEY);
+                    }
+
+                    if (pendingOrderAfterModal) {
+                        const orderToSave = pendingOrderAfterModal;
+                        pendingOrderAfterModal = null;
+                        await processSaveOrder(orderToSave);
+                    } else {
+                        showToast('Sheet terhubung: ' + (json.sheetName || 'Berhasil'));
+                        updateHeaderState();
+                        fetchSheetData();
+                    }
+                } else {
+                    showToast(json.message, true);
+                }
+            } catch (err) {
+                showToast('Gagal menghubungkan sheet. Cek izin akses Editor.', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        function logoutSession() {
+            clearPersistentSession();
+            session = { wa: '', pin: '', sheetUrl: '' };
+            showToast('Anda telah keluar dari akun.');
+            loadLocalModeData();
+        }
+
+        function switchTab(tab) {
+            const isForm = tab === 'form';
+            document.getElementById('tab-form').classList.toggle('hidden', !isForm);
+            document.getElementById('tab-history').classList.toggle('hidden', isForm);
+
+            const btnForm = document.getElementById('tab-btn-form');
+            const btnHist = document.getElementById('tab-btn-history');
+
+            if (isForm) {
+                btnForm.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-stoneWarm-900 text-white transition-all flex items-center justify-center gap-1.5';
+                btnHist.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-stoneWarm-100 text-stoneWarm-800 hover:bg-stoneWarm-200 transition-all flex items-center justify-center gap-1.5';
+            } else {
+                btnHist.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-stoneWarm-900 text-white transition-all flex items-center justify-center gap-1.5';
+                btnForm.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-stoneWarm-100 text-stoneWarm-800 hover:bg-stoneWarm-200 transition-all flex items-center justify-center gap-1.5';
+                updateAnalytics();
+            }
+        }
+
+        function updatePlaceholderByCategory() {
+            const kat = document.getElementById('f-kategori').value;
+            const ketEl = document.getElementById('f-keterangan');
+            ketEl.placeholder = kat.includes('Permak')
+                ? 'Contoh: Potong panjang celana jeans 4 cm (lipat asli), kecilkan pinggang 2 cm...'
+                : 'Contoh: Jahit kemeja batik lengan panjang, LD 104, PB 72, kerah sanghai...';
+        }
+
+        function handlePaymentStatusChange() {
+            const status = document.getElementById('f-status').value;
+            const dpWrapper = document.getElementById('dp-input-wrapper');
+            const bayarInput = document.getElementById('f-jumlah-bayar');
+            
+            const jasa = Number(document.getElementById('f-harga-jasa').value) || 0;
+            const aks = Number(document.getElementById('f-harga-aksesoris').value) || 0;
+            const total = jasa + aks;
+
+            if (status === 'Lunas') {
+                bayarInput.value = total;
+                dpWrapper.classList.add('opacity-60');
+            } else if (status === 'Belum Bayar') {
+                bayarInput.value = 0;
+                dpWrapper.classList.add('opacity-60');
+            } else {
+                dpWrapper.classList.remove('opacity-60');
+            }
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            const jasa = Number(document.getElementById('f-harga-jasa').value) || 0;
+            const aks = Number(document.getElementById('f-harga-aksesoris').value) || 0;
+            const total = jasa + aks;
+
+            const status = document.getElementById('f-status').value;
+            const bayarInput = document.getElementById('f-jumlah-bayar');
+
+            if (status === 'Lunas') bayarInput.value = total;
+            else if (status === 'Belum Bayar') bayarInput.value = 0;
+
+            const dibayar = Number(bayarInput.value) || 0;
+            const sisa = Math.max(0, total - dibayar);
+
+            document.getElementById('display-total-biaya').innerText = 'Rp ' + total.toLocaleString('id-ID');
+            document.getElementById('display-sisa-bayar').innerText = 'Rp ' + sisa.toLocaleString('id-ID');
+        }
+
+        function suggestNextNotaNumber(count) {
+            const nextNum = String(count + 1).padStart(3, '0');
+            const notaEl = document.getElementById('f-nota');
+            if (!notaEl.value || notaEl.value.startsWith('NOTA-')) {
+                notaEl.value = `NOTA-${nextNum}`;
+            }
+        }
+
+        async function fetchSheetData() {
+            if (!session.wa || !session.pin || !session.sheetUrl) {
+                loadLocalModeData();
+                return;
+            }
+            const refreshIcon = document.getElementById('refresh-icon');
+            if (refreshIcon) refreshIcon.classList.add('fa-spin');
+
+            try {
+                const url = `${MASTER_SCRIPT_URL}?action=getRecords&wa=${encodeURIComponent(session.wa)}&pin=${encodeURIComponent(session.pin)}`;
+                const res = await fetch(url);
+                const json = await res.json();
+
+                if (json.status === 'success') {
+                    allRecords = json.data || [];
+                    try {
+                        localStorage.setItem(CACHED_SHEET_RECORDS_KEY, JSON.stringify(allRecords));
+                    } catch (e) {}
+                    document.getElementById('history-count').innerText = allRecords.length;
+                    updateHeaderState();
+                    if (json.sheetName) {
+                        document.getElementById('sheet-badge').innerText = json.sheetName;
+                    }
+                    if (Array.isArray(json.promos) && json.promos.length > 0) {
+                        PROMO_ITEMS = json.promos;
+                        if (currentPromoIndex >= PROMO_ITEMS.length) currentPromoIndex = 0;
+                        renderAllPromoSlots();
+                    }
+                    suggestNextNotaNumber(allRecords.length);
+                    updateAnalytics();
+                    filterHistory();
+                } else if (json.status === 'no_sheet') {
+                    session.sheetUrl = '';
+                    savePersistentSession(session);
+                    loadLocalModeData();
+                } else {
+                    showToast(json.message, true);
+                }
+            } catch (err) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(CACHED_SHEET_RECORDS_KEY) || '[]');
+                    if (cached.length > 0) {
+                        allRecords = cached;
+                        document.getElementById('history-count').innerText = allRecords.length;
+                        suggestNextNotaNumber(allRecords.length);
+                        updateAnalytics();
+                        filterHistory();
+                        showToast('Mode Offline: Menampilkan data tersimpan di HP.');
+                        return;
+                    }
+                } catch (e) {}
+                showToast('Gagal memuat data dari Google Sheet Anda.', true);
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+            }
+        }
+
+        // --- FUNGSI ANALISIS & GRAFIK SPEKTRUM MINIMALIS (SUPER RINGAN DI HP) ---
+        function formatShortRupiah(num) {
+            if (num >= 1000000) return 'Rp ' + (num / 1000000).toFixed(1).replace('.0', '') + ' jt';
+            if (num >= 1000) return 'Rp ' + Math.round(num / 1000) + ' rb';
+            return 'Rp ' + num.toLocaleString('id-ID');
+        }
+
+        function updateAnalytics() {
+            const period = document.getElementById('stats-period').value;
+            const now = new Date();
+            const currentMonthStr = now.toISOString().slice(0, 7);
+            const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+            sevenDaysAgo.setHours(0, 0, 0, 0);
+
+            const filtered = allRecords.filter(r => {
+                if (!r.tanggal) return period === 'all';
+                if (period === 'month') return r.tanggal.startsWith(currentMonthStr);
+                if (period === '7days') {
+                    const d = new Date(r.tanggal + 'T00:00:00');
+                    return d >= sevenDaysAgo;
+                }
+                return true;
+            });
+
+            let totalOmzet = 0;
+            let totalMasuk = 0;
+            let totalPiutang = 0;
+
+            let countPermak = 0, omzetPermak = 0;
+            let countJahit = 0, omzetJahit = 0;
+
+            filtered.forEach(r => {
+                const biaya = Number(r.totalBiaya) || 0;
+                const masuk = Number(r.jumlahBayar) || 0;
+                const sisa = Number(r.sisaBayar) || 0;
+
+                totalOmzet += biaya;
+                totalMasuk += masuk;
+                totalPiutang += sisa;
+
+                if (String(r.kategori).toLowerCase().includes('permak')) {
+                    countPermak++;
+                    omzetPermak += biaya;
+                } else {
+                    countJahit++;
+                    omzetJahit += biaya;
+                }
+            });
+
+            document.getElementById('stat-omzet').innerText = formatShortRupiah(totalOmzet);
+            document.getElementById('stat-masuk').innerText = formatShortRupiah(totalMasuk);
+            document.getElementById('stat-piutang').innerText = formatShortRupiah(totalPiutang);
+
+            const totalItem = countPermak + countJahit;
+            const pctPermak = totalItem > 0 ? Math.round((countPermak / totalItem) * 100) : 50;
+            const pctJahit = totalItem > 0 ? 100 - pctPermak : 50;
+
+            document.getElementById('pct-permak').innerText = pctPermak + '%';
+            document.getElementById('pct-jahit').innerText = pctJahit + '%';
+            document.getElementById('bar-permak').style.width = (totalItem > 0 ? Math.max(8, pctPermak) : 50) + '%';
+            document.getElementById('bar-jahit').style.width = (totalItem > 0 ? Math.max(8, pctJahit) : 50) + '%';
+            document.getElementById('val-permak').innerText = `${countPermak} nota • ${formatShortRupiah(omzetPermak)}`;
+            document.getElementById('val-jahit').innerText = `${countJahit} nota • ${formatShortRupiah(omzetJahit)}`;
+
+            renderDailySpectrumChart();
+        }
+
+        function renderDailySpectrumChart() {
+            const container = document.getElementById('daily-spectrum-chart');
+            const days = [];
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            const now = new Date();
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                days.push({
+                    iso,
+                    label: i === 0 ? 'Hari Ini' : dayNames[d.getDay()],
+                    total: 0
+                });
+            }
+
+            allRecords.forEach(r => {
+                const found = days.find(d => d.iso === r.tanggal);
+                if (found) {
+                    found.total += (Number(r.totalBiaya) || 0);
+                }
+            });
+
+            const maxVal = Math.max(...days.map(d => d.total), 1);
+            const peak = Math.max(...days.map(d => d.total), 0);
+            document.getElementById('peak-day-label').innerText = `Puncak: ${formatShortRupiah(peak)}`;
+
+            container.innerHTML = days.map(d => {
+                const heightPct = d.total > 0 ? Math.max(12, Math.round((d.total / maxVal) * 100)) : 6;
+                const isToday = d.label === 'Hari Ini';
+                const barColor = d.total > 0
+                    ? (isToday ? 'bg-amber-500' : 'bg-stoneWarm-800')
+                    : 'bg-stoneWarm-200';
+
+                return `
+                    <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 group">
+                        <span class="text-[8px] sm:text-[9px] font-bold text-stoneWarm-700 leading-none">
+                            ${d.total > 0 ? (d.total >= 1000 ? Math.round(d.total / 1000) + 'k' : d.total) : ''}
+                        </span>
+                        <div class="w-full max-w-[26px] flex-1 flex items-end justify-center">
+                            <div style="height: ${heightPct}%" class="spectrum-bar w-full ${barColor} rounded-t-md"></div>
+                        </div>
+                        <span class="text-[9px] ${isToday ? 'font-extrabold text-amber-800' : 'text-stoneWarm-600'} leading-none truncate">
+                            ${d.label}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function submitOrder(e) {
+            e.preventDefault();
+
+            const jasa = Number(document.getElementById('f-harga-jasa').value) || 0;
+            const aks = Number(document.getElementById('f-harga-aksesoris').value) || 0;
+            const total = jasa + aks;
+            const dibayar = Number(document.getElementById('f-jumlah-bayar').value) || 0;
+            const sisa = Math.max(0, total - dibayar);
+
+            const record = {
+                tanggal: document.getElementById('f-tanggal').value,
+                noNota: document.getElementById('f-nota').value.trim(),
+                namaPelanggan: document.getElementById('f-pelanggan').value.trim(),
+                waPelanggan: document.getElementById('f-wa-pelanggan').value.trim(),
+                kategori: document.getElementById('f-kategori').value,
+                keterangan: document.getElementById('f-keterangan').value.trim(),
+                hargaJasa: jasa,
+                aksesoris: document.getElementById('f-aksesoris').value.trim() || '-',
+                hargaAksesoris: aks,
+                totalBiaya: total,
+                statusBayar: document.getElementById('f-status').value,
+                jumlahBayar: dibayar,
+                sisaBayar: sisa
+            };
+
+            const isLoggedIn = Boolean(session.wa && session.pin);
+            const hasSheet = Boolean(isLoggedIn && session.sheetUrl);
+            const localList = getLocalRecords();
+
+            if (!isLoggedIn && localList.length >= GUEST_LOCAL_LIMIT) {
+                pendingOrderAfterModal = record;
+                openAuthModal(true, 'Masuk untuk Melanjutkan');
+                return;
+            }
+
+            if (isLoggedIn && !hasSheet && localList.length >= LOGGED_LOCAL_LIMIT) {
+                pendingOrderAfterModal = record;
+                openSetupSheetModal(true);
+                return;
+            }
+
+            await processSaveOrder(record);
+        }
+
+        function resetOrderFormFields() {
+            document.getElementById('f-pelanggan').value = '';
+            document.getElementById('f-wa-pelanggan').value = '';
+            document.getElementById('f-keterangan').value = '';
+            document.getElementById('f-harga-jasa').value = '';
+            document.getElementById('f-aksesoris').value = '';
+            document.getElementById('f-harga-aksesoris').value = '';
+            document.getElementById('f-jumlah-bayar').value = '';
+            document.getElementById('f-status').value = 'DP';
+            calculateTotals();
+        }
+
+        async function processSaveOrder(record) {
+            const btn = document.getElementById('btn-submit');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menyimpan...';
+
+            const isLoggedIn = Boolean(session.wa && session.pin);
+            const hasSheet = Boolean(isLoggedIn && session.sheetUrl);
+
+            try {
+                if (hasSheet) {
+                    if (!navigator.onLine) {
+                        const queue = getOfflineQueue();
+                        queue.push(record);
+                        saveOfflineQueue(queue);
+                        allRecords.unshift({ ...record, rowIndex: Date.now(), isLocal: true });
+                        document.getElementById('history-count').innerText = allRecords.length;
+                        resetOrderFormFields();
+                        suggestNextNotaNumber(allRecords.length);
+                        updateAnalytics();
+                        filterHistory();
+                        showToast('Tersimpan Offline! Otomatis dikirim saat online.');
+                        return;
+                    }
+
+                    const res = await fetch(MASTER_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'addRecord',
+                            wa: session.wa,
+                            pin: session.pin,
+                            record
+                        })
+                    });
+                    const result = await res.json();
+
+                    if (result.status === 'success') {
+                        showToast('Berhasil disimpan ke Google Sheet!');
+                        resetOrderFormFields();
+                        fetchSheetData();
+                    } else {
+                        showToast(result.message, true);
+                    }
+                } else {
+                    const localList = getLocalRecords();
+                    localList.push(record);
+                    saveLocalRecords(localList);
+
+                    resetOrderFormFields();
+                    loadLocalModeData();
+
+                    if (!isLoggedIn) {
+                        showToast('Catatan berhasil disimpan!');
+                    } else {
+                        showToast(`Tersimpan! (${localList.length}/${LOGGED_LOCAL_LIMIT} kapasitas lokal)`);
+                    }
+                }
+            } catch (err) {
+                if (hasSheet) {
+                    const queue = getOfflineQueue();
+                    queue.push(record);
+                    saveOfflineQueue(queue);
+                    allRecords.unshift({ ...record, rowIndex: Date.now(), isLocal: true });
+                    document.getElementById('history-count').innerText = allRecords.length;
+                    resetOrderFormFields();
+                    updateAnalytics();
+                    filterHistory();
+                    showToast('Koneksi terputus! Disimpan di antrean offline.');
+                } else {
+                    showToast('Gagal menyimpan catatan.', true);
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        async function markAsPaid(rowIndex) {
+            const isLoggedIn = Boolean(session.wa && session.pin);
+            const hasSheet = Boolean(isLoggedIn && session.sheetUrl);
+
+            if (!hasSheet) {
+                const localList = getLocalRecords();
+                const idx = rowIndex - 1;
+                if (localList[idx]) {
+                    localList[idx].statusBayar = 'Lunas';
+                    localList[idx].jumlahBayar = Number(localList[idx].totalBiaya) || 0;
+                    localList[idx].sisaBayar = 0;
+                    saveLocalRecords(localList);
+                    showToast('Status berhasil dilunasi!');
+                    loadLocalModeData();
+                }
+                return;
+            }
+
+            try {
+                showToast('Memperbarui status ke Lunas...');
+                const res = await fetch(MASTER_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'lunasi',
+                        wa: session.wa,
+                        pin: session.pin,
+                        rowIndex
+                    })
+                });
+                const result = await res.json();
+                if (result.status === 'success') {
+                    showToast('Status berhasil dilunasi!');
+                    fetchSheetData();
+                }
+            } catch (err) {
+                showToast('Gagal memperbarui status', true);
+            }
+        }
+
+        // --- FUNGSI EDIT CATATAN & STATUS PEMBAYARAN ---
+        function openEditModal(rowIndex) {
+            const item = allRecords.find(r => r.rowIndex === rowIndex);
+            if (!item) return;
+
+            document.getElementById('edit-row-index').value = item.rowIndex;
+            document.getElementById('edit-tanggal').value = item.tanggal;
+            document.getElementById('edit-nota').value = item.noNota;
+            document.getElementById('edit-pelanggan').value = item.namaPelanggan;
+            document.getElementById('edit-wa-pelanggan').value = item.waPelanggan;
+            document.getElementById('edit-kategori').value = item.kategori;
+            document.getElementById('edit-keterangan').value = item.keterangan;
+            document.getElementById('edit-harga-jasa').value = item.hargaJasa;
+            document.getElementById('edit-aksesoris').value = item.aksesoris === '-' ? '' : item.aksesoris;
+            document.getElementById('edit-harga-aksesoris').value = item.hargaAksesoris;
+            document.getElementById('edit-status').value = item.statusBayar || 'DP';
+            document.getElementById('edit-jumlah-bayar').value = item.jumlahBayar;
+
+            calculateEditTotals();
+            document.getElementById('edit-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+        }
+
+        function handleEditStatusChange() {
+            const status = document.getElementById('edit-status').value;
+            const jasa = Number(document.getElementById('edit-harga-jasa').value) || 0;
+            const aks = Number(document.getElementById('edit-harga-aksesoris').value) || 0;
+            const total = jasa + aks;
+            const bayarInput = document.getElementById('edit-jumlah-bayar');
+
+            if (status === 'Lunas') {
+                bayarInput.value = total;
+            } else if (status === 'Belum Bayar') {
+                bayarInput.value = 0;
+            }
+            calculateEditTotals();
+        }
+
+        function calculateEditTotals() {
+            const jasa = Number(document.getElementById('edit-harga-jasa').value) || 0;
+            const aks = Number(document.getElementById('edit-harga-aksesoris').value) || 0;
+            const total = jasa + aks;
+
+            const status = document.getElementById('edit-status').value;
+            const bayarInput = document.getElementById('edit-jumlah-bayar');
+            if (status === 'Lunas') bayarInput.value = total;
+            else if (status === 'Belum Bayar') bayarInput.value = 0;
+
+            const dibayar = Number(bayarInput.value) || 0;
+            const sisa = Math.max(0, total - dibayar);
+
+            document.getElementById('edit-display-total').innerText = 'Rp ' + total.toLocaleString('id-ID');
+            document.getElementById('edit-display-sisa').innerText = 'Rp ' + sisa.toLocaleString('id-ID');
+        }
+
+        async function submitEditOrder(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-edit');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menyimpan...';
+
+            const rowIndex = Number(document.getElementById('edit-row-index').value);
+            const jasa = Number(document.getElementById('edit-harga-jasa').value) || 0;
+            const aks = Number(document.getElementById('edit-harga-aksesoris').value) || 0;
+            const total = jasa + aks;
+            const dibayar = Number(document.getElementById('edit-jumlah-bayar').value) || 0;
+            const sisa = Math.max(0, total - dibayar);
+
+            const updatedRecord = {
+                tanggal: document.getElementById('edit-tanggal').value,
+                noNota: document.getElementById('edit-nota').value.trim(),
+                namaPelanggan: document.getElementById('edit-pelanggan').value.trim(),
+                waPelanggan: document.getElementById('edit-wa-pelanggan').value.trim(),
+                kategori: document.getElementById('edit-kategori').value,
+                keterangan: document.getElementById('edit-keterangan').value.trim(),
+                hargaJasa: jasa,
+                aksesoris: document.getElementById('edit-aksesoris').value.trim() || '-',
+                hargaAksesoris: aks,
+                totalBiaya: total,
+                statusBayar: document.getElementById('edit-status').value,
+                jumlahBayar: dibayar,
+                sisaBayar: sisa
+            };
+
+            const isLoggedIn = Boolean(session.wa && session.pin);
+            const hasSheet = Boolean(isLoggedIn && session.sheetUrl);
+
+            if (!hasSheet) {
+                const localList = getLocalRecords();
+                const idx = rowIndex - 1;
+                if (localList[idx]) {
+                    localList[idx] = updatedRecord;
+                    saveLocalRecords(localList);
+                    showToast('Catatan lokal berhasil diperbarui!');
+                    closeEditModal();
+                    loadLocalModeData();
+                }
+                btn.disabled = false;
+                btn.innerHTML = orig;
+                return;
+            }
+
+            try {
+                const res = await fetch(MASTER_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'updateRecord',
+                        wa: session.wa,
+                        pin: session.pin,
+                        rowIndex,
+                        record: updatedRecord
+                    })
+                });
+                const json = await res.json();
+                if (json.status === 'success') {
+                    showToast('Catatan berhasil diperbarui!');
+                    closeEditModal();
+                    fetchSheetData();
+                } else {
+                    showToast(json.message, true);
+                }
+            } catch (err) {
+                showToast('Gagal memperbarui catatan.', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        function renderHistory(records) {
+            const container = document.getElementById('history-list');
+            const loadMoreWrap = document.getElementById('load-more-wrapper');
+            document.getElementById('filtered-count').innerText = records ? records.length : 0;
+
+            if (!records || records.length === 0) {
+                loadMoreWrap.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="py-8 text-center text-xs text-stoneWarm-600">
+                        Tidak ada catatan yang sesuai.
+                    </div>
+                `;
+                return;
+            }
+
+            const sliceToRender = records.slice(0, visibleHistoryLimit);
+            loadMoreWrap.classList.toggle('hidden', records.length <= visibleHistoryLimit);
+
+            container.innerHTML = sliceToRender.map(item => {
+                const status = item.statusBayar || 'DP';
+                const isLunas = status === 'Lunas';
+                const isBelumBayar = status === 'Belum Bayar';
+
+                let statusBadge = '<span class="text-[10px] font-bold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">⏳ DP</span>';
+                if (isLunas) {
+                    statusBadge = '<span class="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 px-1.5 py-0.5 rounded">✅ Lunas</span>';
+                } else if (isBelumBayar) {
+                    statusBadge = '<span class="text-[10px] font-bold text-rose-800 bg-rose-100/80 px-1.5 py-0.5 rounded">❌ Belum</span>';
+                }
+
+                const isPermak = String(item.kategori).toLowerCase().includes('permak');
+                const katShort = isPermak ? 'Permak' : 'Jahit';
+
+                return `
+                <div class="py-2.5 px-1 hover:bg-stoneWarm-100/60 transition-colors flex items-start justify-between gap-2.5 text-xs">
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="font-mono text-[10px] font-extrabold text-stoneWarm-900 bg-stoneWarm-200/70 px-1.5 py-0.2 rounded">${item.noNota}</span>
+                            <span class="font-bold text-stoneWarm-900 truncate max-w-[130px] sm:max-w-[200px]">${item.namaPelanggan}</span>
+                            <span class="text-[10px] text-stoneWarm-600">• ${katShort} • ${item.tanggal.slice(5)}</span>
+                        </div>
+                        <p class="text-[11px] text-stoneWarm-700 line-clamp-1 leading-snug">
+                            ${item.keterangan}${item.aksesoris && item.aksesoris !== '-' ? ` <span class="text-stoneWarm-600">(+${item.aksesoris})</span>` : ''}
+                        </p>
+                        ${!isLunas ? `<div class="text-[10px] ${isBelumBayar ? 'text-rose-700' : 'text-amber-800'} font-medium">${status === 'DP' ? `DP Rp ${item.jumlahBayar.toLocaleString('id-ID')} • ` : ''}Sisa: Rp ${item.sisaBayar.toLocaleString('id-ID')}</div>` : ''}
+                    </div>
+
+                    <div class="flex flex-col items-end gap-1 shrink-0 text-right">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-stoneWarm-900 text-xs">Rp ${item.totalBiaya.toLocaleString('id-ID')}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditModal(${item.rowIndex})" class="text-[10px] font-bold text-stoneWarm-800 hover:text-stoneWarm-900 bg-stoneWarm-200/60 hover:bg-stoneWarm-200 px-2 py-0.5 rounded transition-colors">
+                                Edit
+                            </button>
+                            ${!isLunas ? `
+                                <button onclick="markAsPaid(${item.rowIndex})" class="text-[10px] font-bold text-emerald-800 hover:bg-emerald-100 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/80 transition-colors">
+                                    Lunasi
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function loadMoreHistory() {
+            visibleHistoryLimit += 25;
+            renderHistory(currentFilteredRecords);
+        }
+
+        function filterHistory() {
+            const q = document.getElementById('search-history').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-status-history').value;
+            visibleHistoryLimit = 25;
+
+            currentFilteredRecords = allRecords.filter(r => {
+                const matchText = String(r.noNota).toLowerCase().includes(q) ||
+                    String(r.namaPelanggan).toLowerCase().includes(q) ||
+                    String(r.keterangan).toLowerCase().includes(q);
+                
+                if (statusFilter === 'all') return matchText;
+                return matchText && (r.statusBayar || 'DP') === statusFilter;
+            });
+            renderHistory(currentFilteredRecords);
+        }
+
+        function sendWhatsAppReceipt() {
+            const nota = document.getElementById('f-nota').value || '-';
+            const tgl = document.getElementById('f-tanggal').value || '-';
+            const nama = document.getElementById('f-pelanggan').value || 'Pelanggan';
+            const kat = document.getElementById('f-kategori').value;
+            const ket = document.getElementById('f-keterangan').value || '-';
+            const jasa = Number(document.getElementById('f-harga-jasa').value) || 0;
+            const aks = document.getElementById('f-aksesoris').value || '-';
+            const hargaAks = Number(document.getElementById('f-harga-aksesoris').value) || 0;
+            const total = jasa + hargaAks;
+            const status = document.getElementById('f-status').value;
+            const bayar = Number(document.getElementById('f-jumlah-bayar').value) || 0;
+            const sisa = Math.max(0, total - bayar);
+
+            let phone = document.getElementById('f-wa-pelanggan').value.replace(/\D/g, '');
+            if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+
+            const text = `*NOTA PENCATATAN JAHIT & PERMAK*
+No. Nota: *${nota}*
+Tanggal: ${tgl}
+Pelanggan: *${nama}*
+--------------------------------
+Layanan: *${kat}*
+Detail: ${ket}
+Biaya Jasa: Rp ${jasa.toLocaleString('id-ID')}
+Aksesoris (${aks}): Rp ${hargaAks.toLocaleString('id-ID')}
+--------------------------------
+*TOTAL BIAYA: Rp ${total.toLocaleString('id-ID')}*
+Status: *${status}*
+Dibayar / DP: Rp ${bayar.toLocaleString('id-ID')}
+*Sisa Tagihan: Rp ${sisa.toLocaleString('id-ID')}*
+--------------------------------
+Terima kasih telah mempercayakan pakaian Anda kepada kami.`;
+
+            const waUrl = phone 
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+                : `https://wa.me/?text=${encodeURIComponent(text)}`;
+            
+            window.open(waUrl, '_blank');
+        }
+    </script>
 </body>
 </html>
