@@ -360,6 +360,9 @@
                     </div>
                 </div>
 
+                <!-- SLOT BANNER PROMO RAMPING (TEPAT DI ATAS TOMBOL SIMPAN CATATAN) -->
+                <div id="promo-slot-form"></div>
+
                 <!-- Action Buttons -->
                 <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
                     <button type="submit" id="btn-submit" class="flex-1 bg-stoneWarm-900 hover:bg-stoneWarm-800 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl transition-all shadow-md text-sm flex items-center justify-center gap-2">
@@ -372,9 +375,6 @@
                     </button>
                 </div>
             </form>
-
-            <!-- SLOT BANNER PROMO DINAMIS (DALAM FORM) -->
-            <div id="promo-slot-form"></div>
         </main>
 
         <!-- TAB 2: REKAP SPEKTRUM MINIMALIS + HISTORY LIST -->
@@ -591,7 +591,7 @@
         // =========================================================================
         // 1. KONFIGURASI ADMIN (GANTI DENGAN URL WEB APP MASTER APPS SCRIPT ANDA)
         // =========================================================================
-        const MASTER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyiYGEaYcsfhnJVc_2uJPBUgV5p7RxOBZC33A96B-VoSnOf5JXMcVGs8cXuob_2C1bU/exec";
+        const MASTER_SCRIPT_URL = "https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_MASTER_ANDA/exec";
 
         // =========================================================================
         // 2. PROMO CADANGAN (OTOMATIS DIGANTIKAN OLEH ISI TAB 'PROMO_ITEMS' DI SHEET ADMIN)
@@ -896,60 +896,41 @@
             }
         }
 
-        // --- SISTEM BANNER PROMO DINAMIS (ROTASI & GESER MANUAL) ---
+        // --- SISTEM BANNER PROMO DINAMIS (RAMPING & TANPA BADGE) ---
         function renderAllPromoSlots() {
             if (!PROMO_ITEMS || PROMO_ITEMS.length === 0) return;
             const item = PROMO_ITEMS[currentPromoIndex];
             const isDark = item.theme === 'dark';
 
             const cardClass = isDark
-                ? 'bg-gradient-to-r from-stoneWarm-900 to-stoneWarm-800 text-white border-stoneWarm-700'
-                : 'bg-gradient-to-r from-amber-50 to-amber-100/80 text-stoneWarm-900 border-amber-200';
+                ? 'bg-stoneWarm-800 text-white border-stoneWarm-700'
+                : 'bg-stoneWarm-100/90 text-stoneWarm-900 border-stoneWarm-200';
 
-            const badgeClass = isDark
-                ? 'bg-amber-400 text-stoneWarm-900'
-                : 'bg-stoneWarm-900 text-amber-400';
-
-            const descClass = isDark ? 'text-stoneWarm-300' : 'text-stoneWarm-700';
+            const descClass = isDark ? 'text-stoneWarm-300' : 'text-stoneWarm-600';
 
             const btnClass = isDark
-                ? 'bg-amber-400 hover:bg-amber-300 text-stoneWarm-900'
+                ? 'bg-white hover:bg-stoneWarm-100 text-stoneWarm-900'
                 : 'bg-stoneWarm-900 hover:bg-stoneWarm-800 text-white';
 
-            const dotsHtml = PROMO_ITEMS.length > 1
-                ? `<div class="flex items-center gap-1 mt-2">
-                    ${PROMO_ITEMS.map((_, idx) => `
-                        <button type="button" onclick="goToPromo(${idx})" aria-label="Promo ${idx + 1}"
-                            class="h-1.5 rounded-full transition-all ${idx === currentPromoIndex ? 'w-4 bg-amber-500' : 'w-1.5 bg-stoneWarm-400/40'}">
-                        </button>
-                    `).join('')}
-                   </div>`
-                : '';
-
             const html = `
-                <div class="${cardClass} rounded-2xl p-3.5 sm:p-4 shadow-sm border transition-all duration-300">
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-start gap-3 min-w-0">
-                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${isDark ? 'bg-white/10 text-amber-400' : 'bg-amber-200/70 text-stoneWarm-900'} flex items-center justify-center text-base shrink-0 mt-0.5">
+                <div class="${cardClass} rounded-xl px-3 py-2.5 border transition-all duration-300">
+                    <div class="flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-lg ${isDark ? 'bg-white/10 text-stoneWarm-200' : 'bg-stoneWarm-200/80 text-stoneWarm-800'} flex items-center justify-center text-xs shrink-0">
                                 <i class="fa-solid ${item.icon}"></i>
                             </div>
                             <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-[9px] font-extrabold uppercase tracking-wider ${badgeClass} px-2 py-0.5 rounded-full">${item.badge}</span>
-                                    <span class="text-[9px] opacity-60">Iklan</span>
-                                </div>
-                                <h4 class="text-xs sm:text-sm font-bold leading-snug mt-1 truncate">${item.title}</h4>
-                                <p class="text-[11px] ${descClass} line-clamp-2 mt-0.5 leading-relaxed">${item.desc}</p>
-                                ${dotsHtml}
+                                <h4 class="text-xs font-bold leading-tight truncate">${item.title}</h4>
+                                <p class="text-[11px] ${descClass} truncate mt-0.5">${item.desc}</p>
                             </div>
                         </div>
-                        <div class="flex flex-col items-end gap-1.5 shrink-0">
-                            <a href="${item.url}" target="_blank" class="${btnClass} font-extrabold text-[11px] sm:text-xs px-3 py-2 rounded-xl transition-all shadow-sm whitespace-nowrap">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a href="${item.url}" target="_blank" class="${btnClass} font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition-all whitespace-nowrap">
                                 ${item.btnText}
                             </a>
                             ${PROMO_ITEMS.length > 1 ? `
-                                <button type="button" onclick="nextPromo()" class="text-[10px] opacity-70 hover:opacity-100 flex items-center gap-1 px-1">
-                                    <span>Lanjut</span> <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                                <button type="button" onclick="nextPromo()" title="Geser info berikutnya" class="w-6 h-6 rounded-lg ${isDark ? 'hover:bg-white/10 text-stoneWarm-300' : 'hover:bg-stoneWarm-200 text-stoneWarm-600'} flex items-center justify-center text-[10px]">
+                                    <i class="fa-solid fa-chevron-right"></i>
                                 </button>
                             ` : ''}
                         </div>
